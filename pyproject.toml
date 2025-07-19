@@ -4,6 +4,7 @@ version = "0.1.0"
 description = "Add your description here"
 requires-python = ">=3.12"
 dependencies = [
+    "aioredis>=2.0.1",
     "asyncpg>=0.31.0",
     "bullmq>=2.19.6",
     "fastapi>=0.135.1",

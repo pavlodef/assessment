@@ -1,5 +1,8 @@
 import asyncio
 import logging
+import uuid
+import signal
+import redis.asyncio as aioredis
 from bullmq import Worker, Job
 from src.config import settings
 from src.database.connection import get_db_pool
@@ -53,17 +56,41 @@ async def process_reconciliation_job(job: Job, token: str):
 
 async def start():
     logger.info("Starting worker node...")
-    worker = Worker(
-        "reconciliation-queue",
-        process_reconciliation_job,
-        {"connection": settings.REDIS_URL},
-    )
-
     try:
-        while True:
-            await asyncio.sleep(3600)
-    except asyncio.CancelledError:
-        await worker.close()
+        worker_id = str(uuid.uuid4())
+        redis = await aioredis.from_url(settings.REDIS_URL)
+        logger.info("Connected to Redis")
+        await redis.sadd("bull:reconciliation:workers", worker_id)
+        logger.info(f"Registered worker {worker_id} in Redis")
+
+        async def cleanup(*_):
+            logger.info(f"Cleaning up worker {worker_id} from Redis...")
+            try:
+                await redis.srem("bull:reconciliation:workers", worker_id)
+                await redis.aclose()
+            except Exception as e:
+                logger.error(f"Error during cleanup: {e}")
+
+        loop = asyncio.get_running_loop()
+        for sig in (signal.SIGINT, signal.SIGTERM):
+            loop.add_signal_handler(sig, lambda: asyncio.create_task(cleanup()))
+
+        Worker(
+            "reconciliation-queue",
+            process_reconciliation_job,
+            {"connection": settings.REDIS_URL},
+        )
+        logger.info("Worker started and waiting for jobs.")
+
+        try:
+            while True:
+                await asyncio.sleep(3600)
+        except asyncio.CancelledError:
+            await cleanup()
+        except KeyboardInterrupt:
+            await cleanup()
+    except Exception as e:
+        logger.error(f"Fatal error in worker: {e}")
 
 
 if __name__ == "__main__":
