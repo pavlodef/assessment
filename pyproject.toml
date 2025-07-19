@@ -11,3 +11,8 @@ dependencies = [
     "typer>=0.24.1",
     "uvicorn>=0.42.0",
 ]
+
+[dependency-groups]
+dev = [
+    "ruff>=0.15.6",
+]
