@@ -1,0 +1,14 @@
+[
+  {
+    "account": "@creator1",
+    "client": "client_a",
+    "from": "2025-01-01T00:00:00Z",
+    "to": "2025-03-14T15:00:00Z"
+  },
+  {
+    "account": "@creator1",
+    "client": "client_b",
+    "from": "2025-03-14T15:00:00Z",
+    "to": null
+  }
+]

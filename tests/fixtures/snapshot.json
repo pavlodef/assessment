@@ -1,0 +1,16 @@
+[
+  {
+    "platform_id": "7321456789",
+    "views": 46000,
+    "likes": 1780,
+    "scraped_at": "2025-03-13T12:00:00Z",
+    "source": "provider_a"
+  },
+  {
+    "platform_id": "7320111222",
+    "views": 22400,
+    "likes": 900,
+    "scraped_at": "2025-03-13T12:00:00Z",
+    "source": "provider_b"
+  }
+]
