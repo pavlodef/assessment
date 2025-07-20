@@ -1,0 +1,1193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Engineering Assessment</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=General+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #050508;
+    --surface: #0c0c12;
+    --surface-2: #131320;
+    --surface-3: #1a1a2a;
+    --border: #1e1e32;
+    --border-hi: #2e2e48;
+    --text: #d8d8e8;
+    --text-2: #9898b4;
+    --text-3: #606080;
+    --accent: #00e878;
+    --accent-lo: rgba(0, 232, 120, 0.06);
+    --accent-med: rgba(0, 232, 120, 0.14);
+    --warn: #ff6644;
+    --warn-lo: rgba(255, 102, 68, 0.06);
+    --amber: #e8a820;
+    --blue: #4080ff;
+    --purple: #8860ee;
+    --mono: 'DM Mono', monospace;
+    --sans: 'General Sans', -apple-system, sans-serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Dot grid bg */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: radial-gradient(circle, rgba(255,255,255,0.03) 1px, transparent 1px);
+    background-size: 32px 32px;
+    pointer-events: none;
+  }
+
+  .wrap {
+    max-width: 880px;
+    margin: 0 auto;
+    padding: 80px 32px 160px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ===== HEADER ===== */
+  .hero { margin-bottom: 48px; }
+
+  .hero .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--warn);
+    background: var(--warn-lo);
+    border: 1px solid rgba(255,102,68,0.18);
+    padding: 6px 14px;
+    border-radius: 5px;
+    margin-bottom: 24px;
+  }
+
+  .hero .badge::before {
+    content: '';
+    width: 6px; height: 6px;
+    background: var(--warn);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  .hero h1 {
+    font-size: clamp(28px, 4.2vw, 42px);
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -0.04em;
+    color: #fff;
+    margin-bottom: 20px;
+  }
+
+  .hero .lead {
+    font-size: 15.5px;
+    color: var(--text-2);
+    max-width: 680px;
+    line-height: 1.75;
+  }
+
+  .hero .lead strong {
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  /* Warning callout */
+  .callout-warn {
+    background: var(--warn-lo);
+    border: 1px solid rgba(255,102,68,0.15);
+    border-radius: 8px;
+    padding: 20px 24px;
+    margin: 32px 0 56px;
+  }
+
+  .callout-warn .cw-title {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--warn);
+    margin-bottom: 8px;
+  }
+
+  .callout-warn p {
+    font-size: 14px;
+    color: var(--text-2);
+    line-height: 1.7;
+  }
+
+  /* Info grid */
+  .info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 64px;
+  }
+
+  .info-grid .cell {
+    background: var(--surface);
+    padding: 16px 20px;
+  }
+
+  .info-grid .cell .l {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-3);
+    margin-bottom: 4px;
+  }
+
+  .info-grid .cell .v {
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  /* ===== PART HEADERS ===== */
+  .part-header {
+    margin-bottom: 40px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .part-header .part-label {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+
+  .part-header h2 {
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    color: #fff;
+    margin-bottom: 6px;
+  }
+
+  .part-header .part-desc {
+    font-size: 14.5px;
+    color: var(--text-2);
+  }
+
+  /* ===== CHALLENGES ===== */
+  .ch {
+    margin-bottom: 56px;
+    padding-left: 24px;
+    border-left: 2px solid var(--border);
+    position: relative;
+  }
+
+  .ch::before {
+    content: '';
+    position: absolute;
+    left: -5px; top: 2px;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 10px rgba(0,232,120,0.35);
+  }
+
+  .ch-num {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--accent);
+    letter-spacing: 0.08em;
+    margin-bottom: 6px;
+  }
+
+  .ch h3 {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: #fff;
+    margin-bottom: 6px;
+  }
+
+  .ch-tags {
+    display: flex; gap: 6px; flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+
+  .tag {
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 500;
+    padding: 3px 9px;
+    border-radius: 4px;
+    letter-spacing: 0.03em;
+  }
+
+  .tag-time { color: var(--text-2); border: 1px solid var(--border); }
+  .tag-hard { color: var(--warn); border: 1px solid rgba(255,102,68,0.2); background: rgba(255,102,68,0.04); }
+  .tag-expert { color: #ff4488; border: 1px solid rgba(255,68,136,0.2); background: rgba(255,68,136,0.04); }
+  .tag-code { color: var(--blue); border: 1px solid rgba(64,128,255,0.2); background: rgba(64,128,255,0.04); }
+  .tag-write { color: var(--purple); border: 1px solid rgba(136,96,238,0.2); background: rgba(136,96,238,0.04); }
+  .tag-debug { color: var(--amber); border: 1px solid rgba(232,168,32,0.2); background: rgba(232,168,32,0.04); }
+
+  .ch .desc {
+    font-size: 14.5px;
+    color: var(--text-2);
+    margin-bottom: 16px;
+    line-height: 1.75;
+  }
+
+  /* Cards */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 22px;
+    margin-bottom: 12px;
+  }
+
+  .card h4 {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 10px;
+    letter-spacing: -0.01em;
+  }
+
+  .card p, .card li {
+    font-size: 13px;
+    color: var(--text-2);
+    line-height: 1.8;
+  }
+
+  .card ul { list-style: none; margin-top: 8px; }
+  .card ul li { padding-left: 16px; position: relative; margin-bottom: 4px; }
+  .card ul li::before { content: '›'; position: absolute; left: 2px; color: var(--border-hi); font-weight: 700; }
+
+  .card ol { padding-left: 20px; margin-top: 8px; }
+  .card ol li { margin-bottom: 4px; }
+
+  /* Code */
+  .codeblock {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 18px;
+    margin-top: 12px;
+    overflow-x: auto;
+  }
+
+  .codeblock pre {
+    font-family: var(--mono);
+    font-size: 12px;
+    line-height: 1.7;
+    color: var(--text-2);
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  .codeblock .cm { color: var(--text-3); }
+  .codeblock .k { color: var(--accent); }
+  .codeblock .s { color: var(--amber); }
+  .codeblock .lbl { color: var(--blue); font-weight: 600; }
+  .codeblock .n { color: var(--purple); }
+
+  /* Deliverables */
+  .deliver {
+    background: var(--accent-lo);
+    border: 1px solid var(--accent-med);
+    border-radius: 8px;
+    padding: 18px 20px;
+    margin-top: 16px;
+  }
+
+  .deliver .dl {
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+
+  .deliver p, .deliver li {
+    font-size: 13px;
+    color: var(--text);
+    line-height: 1.7;
+  }
+
+  .deliver code {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    background: rgba(255,255,255,0.06);
+    padding: 1px 5px;
+    border-radius: 3px;
+  }
+
+  /* Loom callout */
+  .loom-callout {
+    background: rgba(136,96,238,0.06);
+    border: 1px solid rgba(136,96,238,0.15);
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-top: 12px;
+  }
+
+  .loom-callout .ll {
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--purple);
+    margin-bottom: 6px;
+  }
+
+  .loom-callout p {
+    font-size: 13px;
+    color: var(--text-2);
+    line-height: 1.65;
+  }
+
+  /* Section spacers */
+  .section-break {
+    height: 1px;
+    background: var(--border);
+    margin: 64px 0;
+  }
+
+  /* Grading */
+  .grading {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 32px;
+    margin-top: 64px;
+  }
+
+  .grading h2 {
+    font-size: 20px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 24px;
+    letter-spacing: -0.02em;
+  }
+
+  .gg {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .gc {
+    padding: 16px;
+    background: var(--surface-2);
+    border-radius: 7px;
+    border: 1px solid var(--border);
+  }
+
+  .gc .gl {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 500;
+    margin-bottom: 5px;
+  }
+
+  .gc:nth-child(1) .gl { color: var(--warn); }
+  .gc:nth-child(2) .gl { color: var(--accent); }
+  .gc:nth-child(3) .gl { color: var(--blue); }
+  .gc:nth-child(4) .gl { color: var(--amber); }
+  .gc:nth-child(5) .gl { color: var(--purple); }
+
+  .gc p { font-size: 12.5px; color: var(--text-2); line-height: 1.55; }
+
+
+  /* Submit Section */
+  .submit-section {
+    margin-top: 64px;
+    padding: 48px 36px;
+    border: 1px solid var(--border-hi);
+    border-radius: 14px;
+    background: var(--surface);
+  }
+
+  .submit-section h2 {
+    font-size: 24px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 8px;
+  }
+
+  .submit-intro {
+    color: var(--text-2);
+    font-size: 14.5px;
+    margin-bottom: 32px;
+    line-height: 1.6;
+  }
+
+  .answer-group {
+    margin-bottom: 28px;
+  }
+
+  .answer-label {
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 6px;
+  }
+
+  .answer-sub {
+    font-size: 13px;
+    color: var(--text-3);
+    margin-bottom: 8px;
+    line-height: 1.5;
+  }
+
+  .submit-section textarea {
+    width: 100%;
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--text);
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 14px 16px;
+    outline: none;
+    resize: vertical;
+    line-height: 1.65;
+    transition: border-color 0.2s;
+  }
+
+  .submit-section textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px rgba(0,232,120,0.08);
+  }
+
+  .submit-section textarea::placeholder {
+    color: var(--text-3);
+    font-style: normal;
+  }
+
+  .copy-section {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin: 32px 0 28px;
+  }
+
+  .copy-btn-big {
+    font-family: var(--mono);
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--bg);
+    background: var(--accent);
+    border: none;
+    padding: 16px 40px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.02em;
+  }
+
+  .copy-btn-big:hover {
+    background: #00cc66;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 16px rgba(0,232,120,0.2);
+  }
+
+  .copy-status {
+    font-family: var(--mono);
+    font-size: 13px;
+  }
+
+  .submit-instructions {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .step {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .step-num {
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--accent);
+    background: rgba(0,232,120,0.06);
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    border: 1px solid rgba(0,232,120,0.14);
+    flex-shrink: 0;
+  }
+
+  .step-text {
+    font-size: 14px;
+    color: var(--text-2);
+  }
+
+  .step-text strong {
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  @media (max-width: 640px) {
+    .wrap { padding: 48px 16px 100px; }
+    .gg { grid-template-columns: 1fr; }
+    .ch { padding-left: 18px; }
+    .info-grid { grid-template-columns: 1fr 1fr; }
+    .submit-section { padding: 28px 18px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <!-- ============================================================ -->
+  <!-- HEADER -->
+  <!-- ============================================================ -->
+  <div class="hero">
+    <div class="badge">Expert-Level Assessment</div>
+    <h1>Prove you can own it.<br>Not just build it.</h1>
+    <p class="lead">This assessment mirrors the real systems you'll be working on. Every challenge contains ambiguity, incomplete information, and tradeoffs with no clean answer. <strong>Use whatever tools you want. We care about the output and whether you can explain and defend your decisions.</strong> The challenges are designed so that a working solution requires real experience with these systems, not just familiarity.</p>
+  </div>
+
+  <div class="callout-warn">
+    <div class="cw-title">Written explanations required</div>
+    <p>Three challenges require a written explanation of your reasoning alongside your code. This is the most important part of the assessment. We want to see how you think about problems, how you weigh tradeoffs, and why you chose one approach over another. Code alone doesn't show us that. Your explanations are weighted more heavily than your code.</p>
+  </div>
+
+  <div class="info-grid">
+    <div class="cell">
+      <div class="l">Total Time</div>
+      <div class="v">6-8 hours</div>
+    </div>
+    <div class="cell">
+      <div class="l">Format</div>
+      <div class="v">Code + SQL + Written Explanations</div>
+    </div>
+    <div class="cell">
+      <div class="l">Stack</div>
+      <div class="v">Node.js or Python + PostgreSQL</div>
+    </div>
+    <div class="cell">
+      <div class="l">Challenges</div>
+      <div class="v">7</div>
+    </div>
+  </div>
+
+
+  <!-- ============================================================ -->
+  <!-- PART A: DATA INTEGRITY -->
+  <!-- ============================================================ -->
+  <div class="part-header">
+    <div class="part-label">Part A</div>
+    <h2>Data Integrity & Pipeline Engineering</h2>
+    <p class="part-desc">These challenges test whether you can build data systems that are correct, not just functional.</p>
+  </div>
+
+
+  <!-- CH 1 -->
+  <div class="ch">
+    <div class="ch-num">01</div>
+    <h3>The Reconciliation Engine That Actually Works</h3>
+    <div class="ch-tags">
+      <span class="tag tag-expert">Expert</span>
+      <span class="tag tag-time">~90 min</span>
+      <span class="tag tag-code">Code</span>
+      <span class="tag tag-write">Explanation Required</span>
+    </div>
+
+    <p class="desc">We pull social media post metrics from two independent REST API providers. They return different view counts, different URLs for the same content, truncated captions, timezone-shifted timestamps, and sometimes completely miss posts the other one found. Build a reconciliation engine.</p>
+
+    <div class="card">
+      <h4>The hard part</h4>
+      <p>A basic reconciliation function that merges on URL and picks max(views) will be wrong in at least 6 ways. Your solution needs to handle the cases that only show up after running in production for a month:</p>
+      <ul>
+        <li>Provider A returns <code>vm.tiktok.com/ZMrABC123/</code> and Provider B returns <code>tiktok.com/@user/video/7321456789</code>. These are the same post. Your URL normalizer needs to handle share-link redirects without actually making HTTP requests at reconciliation time. How?</li>
+        <li>Provider A says 45,200 views. Provider B says 44,800 views. Yesterday's snapshot says 46,000 views. What's the correct number and why? What if yesterday's snapshot was itself wrong due to a provider bug?</li>
+        <li>Both providers return posts for @creator1 today. But @creator1 was reassigned from Client A to Client B yesterday at 3pm. Posts published before 3pm belong to Client A's reporting. Posts after belong to Client B. But both providers return all posts without any client context. How do you handle attribution?</li>
+        <li>Provider B truncates captions at 150 characters and appends "..." while Provider A returns the full caption. The same account posted twice today with captions that share the same first 150 characters but differ after that. Caption matching will incorrectly merge these into one post.</li>
+        <li>A post was live yesterday, both providers returned it, you have a snapshot. Today neither provider returns it. Was it deleted? Was there a provider outage? Do you remove it from the client's total views?</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h4>Sample data</h4>
+      <div class="codeblock">
+<pre><span class="lbl">// Provider A (REST API response)</span>
+[
+  { <span class="k">"id"</span>: null,
+    <span class="k">"url"</span>: <span class="s">"https://vm.tiktok.com/ZMrABC123/"</span>,
+    <span class="k">"views"</span>: <span class="n">45200</span>, <span class="k">"likes"</span>: <span class="n">1800</span>, <span class="k">"comments"</span>: <span class="n">94</span>,
+    <span class="k">"caption"</span>: <span class="s">"This brand changed my entire morning routine and I can't believe how much better I feel since switching to their products #ad #sponsored #wellness"</span>,
+    <span class="k">"posted_at"</span>: <span class="s">"2025-03-14T15:30:00Z"</span>,
+    <span class="k">"account"</span>: <span class="s">"@creator1"</span> },
+  { <span class="k">"id"</span>: <span class="s">"7322789456"</span>,
+    <span class="k">"url"</span>: <span class="s">"https://www.tiktok.com/@creator1/video/7322789456"</span>,
+    <span class="k">"views"</span>: <span class="n">12000</span>, <span class="k">"likes"</span>: <span class="n">450</span>, <span class="k">"comments"</span>: <span class="n">28</span>,
+    <span class="k">"caption"</span>: <span class="s">"This brand changed my entire morning routine and I can't believe how much better I feel since switching to their amazing new line of supplements"</span>,
+    <span class="k">"posted_at"</span>: <span class="s">"2025-03-14T09:15:00Z"</span>,
+    <span class="k">"account"</span>: <span class="s">"@creator1"</span> }
+]
+
+<span class="lbl">// Provider B (REST API response)</span>
+[
+  { <span class="k">"id"</span>: <span class="s">"7321456789"</span>,
+    <span class="k">"url"</span>: <span class="s">"https://tiktok.com/@creator1/video/7321456789"</span>,
+    <span class="k">"views"</span>: <span class="n">44800</span>, <span class="k">"likes"</span>: <span class="n">1850</span>, <span class="k">"comments"</span>: <span class="n">91</span>,
+    <span class="k">"caption"</span>: <span class="s">"This brand changed my entire morning routine and I can't believe how much better I feel since switching to their prod..."</span>,
+    <span class="k">"posted_at"</span>: <span class="s">"2025-03-14T10:30:00-05:00"</span>,
+    <span class="k">"account"</span>: <span class="s">"@creator1"</span> },
+  { <span class="k">"id"</span>: <span class="s">"7322789456"</span>,
+    <span class="k">"url"</span>: <span class="s">"https://tiktok.com/@creator1/video/7322789456"</span>,
+    <span class="k">"views"</span>: <span class="n">11800</span>, <span class="k">"likes"</span>: <span class="n">445</span>, <span class="k">"comments"</span>: <span class="n">27</span>,
+    <span class="k">"caption"</span>: <span class="s">"This brand changed my entire morning routine and I can't believe how much better I feel since switching to their amaz..."</span>,
+    <span class="k">"posted_at"</span>: <span class="s">"2025-03-14T09:15:00Z"</span>,
+    <span class="k">"account"</span>: <span class="s">"@creator1"</span> }
+]
+
+<span class="lbl">// Previous snapshot (from your database)</span>
+[
+  { <span class="k">"platform_id"</span>: <span class="s">"7321456789"</span>, <span class="k">"views"</span>: <span class="n">46000</span>, <span class="k">"likes"</span>: <span class="n">1780</span>,
+    <span class="k">"scraped_at"</span>: <span class="s">"2025-03-13T12:00:00Z"</span>,
+    <span class="k">"source"</span>: <span class="s">"provider_a"</span> },
+  { <span class="k">"platform_id"</span>: <span class="s">"7320111222"</span>, <span class="k">"views"</span>: <span class="n">22400</span>, <span class="k">"likes"</span>: <span class="n">900</span>,
+    <span class="k">"scraped_at"</span>: <span class="s">"2025-03-13T12:00:00Z"</span>,
+    <span class="k">"source"</span>: <span class="s">"provider_b"</span> }
+]
+
+<span class="lbl">// Account assignment log</span>
+[
+  { <span class="k">"account"</span>: <span class="s">"@creator1"</span>, <span class="k">"client"</span>: <span class="s">"client_a"</span>,
+    <span class="k">"from"</span>: <span class="s">"2025-01-01T00:00:00Z"</span>, <span class="k">"to"</span>: <span class="s">"2025-03-14T15:00:00Z"</span> },
+  { <span class="k">"account"</span>: <span class="s">"@creator1"</span>, <span class="k">"client"</span>: <span class="s">"client_b"</span>,
+    <span class="k">"from"</span>: <span class="s">"2025-03-14T15:00:00Z"</span>, <span class="k">"to"</span>: null }
+]</pre>
+      </div>
+      <p style="margin-top: 10px; font-size: 12.5px; color: var(--text-3);">Note: Provider A's first post has no platform ID and uses a share URL. Provider B's captions are both truncated at exactly the point where the two real posts diverge. Post 7320111222 from yesterday's snapshot has disappeared entirely.</p>
+    </div>
+
+    <div class="deliver">
+      <div class="dl">Deliverable</div>
+      <p>A reconciliation module that handles all five traps above. Include: URL normalization that maps share URLs to canonical form using pattern extraction (not HTTP redirects), a matching pipeline with platform_id > canonical_url > caption similarity with truncation awareness, monotonic metric enforcement with provenance logging, a "disappeared post" tracker that distinguishes between deletion and provider outage, and an anomaly report. At least 15 tests. The tests matter more than the code.</p>
+    </div>
+
+    <div class="loom-callout">
+      <div class="ll">Written explanation required</div>
+      <p>In your submission, explain: how you resolved the share URL problem without HTTP requests, why you chose your caption matching threshold and what edge cases it misses, what happens to post 7320111222 in your output and why, and how you decided which view count wins for post 7321456789. Be specific. Vague answers like "I pick the higher number" won't pass.</p>
+    </div>
+  </div>
+
+
+  <!-- CH 2 -->
+  <div class="ch">
+    <div class="ch-num">02</div>
+    <h3>Schema Design: Make Bad Data Structurally Impossible</h3>
+    <div class="ch-tags">
+      <span class="tag tag-hard">Hard</span>
+      <span class="tag tag-time">~60 min</span>
+      <span class="tag tag-code">SQL</span>
+    </div>
+
+    <p class="desc">Our current database overwrites metric totals on every scrape. All-time views go down. Deleted posts vanish. Account reassignments lose history. Design a schema where these bugs are impossible, not just unlikely.</p>
+
+    <div class="card">
+      <h4>Requirements</h4>
+      <ul>
+        <li>Metric snapshots are append-only. No UPDATE on metric values, ever. Enforce this structurally, not just by convention.</li>
+        <li>Every post is immutably linked to the account that published it. If that account moves to a different client, historical metrics stay attributed to the original client for the period they were assigned.</li>
+        <li>Support a "high water mark" query: the highest-ever-recorded value for each metric on each post, not the most recent scrape value.</li>
+        <li>A post that disappears from provider output must remain in the database with its last-known metrics. It gets flagged, not deleted.</li>
+        <li>Every scrape run is logged: when it started, when it finished, which provider was used, how many posts were found vs expected, error details if any.</li>
+        <li>The schema must support answering: "For Client X, show me total views using the best-known value for each post, correctly split by which client owned the account at the time each post was published."</li>
+      </ul>
+    </div>
+
+    <div class="deliver">
+      <div class="dl">Deliverable</div>
+      <p>A <code>.sql</code> file with CREATE TABLE statements, constraints, indexes, and comments. Include these exact queries: (1) high water mark total views per client with correct historical attribution, (2) all posts where the latest scrape shows lower metrics than any previous scrape, (3) all posts present in the previous scrape run but missing from today's, (4) scrape run health summary showing expected vs actual post counts per account. Also include a 200-word explanation of how you'd enforce the append-only constraint at the database level (not just application level).</p>
+    </div>
+  </div>
+
+
+  <!-- CH 3 -->
+  <div class="ch">
+    <div class="ch-num">03</div>
+    <h3>Queue Worker That Doesn't Lie</h3>
+    <div class="ch-tags">
+      <span class="tag tag-hard">Hard</span>
+      <span class="tag tag-time">~50 min</span>
+      <span class="tag tag-code">Code</span>
+    </div>
+
+    <p class="desc">Our metric refresh runs on a task queue. The current system has a problem: it reports "success" when it actually wrote partial data because the worker crashed between scraping and writing. Design a worker that cannot lie about its own status.</p>
+
+    <div class="card">
+      <h4>The specific failure you must solve</h4>
+      <p>A worker picks up a job to refresh metrics for account @creator1. It calls Provider A, gets 47 posts. It calls Provider B, gets 42 posts. It starts reconciling. Halfway through writing reconciled results to PostgreSQL, the process crashes (OOM kill, server restart, whatever). When the worker restarts, this job is retried. But 23 of the 47 reconciled posts were already written. What happens?</p>
+      <ul>
+        <li>If you INSERT again, you get duplicates (unless you handle conflict).</li>
+        <li>If you UPSERT, you might overwrite the 23 good rows with stale data from a repeated scrape.</li>
+        <li>If you skip already-written rows, you lose the 24 that weren't written.</li>
+        <li>If you delete and re-insert, you lose the append-only guarantee from Challenge 02.</li>
+      </ul>
+      <p style="margin-top: 12px;">There is a correct answer here. It involves a specific database pattern. Show us you know it.</p>
+    </div>
+
+    <div class="card">
+      <h4>Additional requirements</h4>
+      <ul>
+        <li>Exponential backoff on provider 429s, with jitter</li>
+        <li>Provider timeout handling: if you got 30 of 47 posts before timeout, do you use the partial data or discard and retry?</li>
+        <li>If more than 20% of jobs in a batch fail, pause the batch and alert</li>
+        <li>If a specific account fails 3 consecutive scrapes, flag it for manual review and stop retrying</li>
+        <li>Stale job detection: any job active for more than 10 minutes is killed and requeued</li>
+        <li>Every job produces an immutable result record: success, partial, or failure, with full details</li>
+      </ul>
+    </div>
+
+    <div class="deliver">
+      <div class="dl">Deliverable</div>
+      <p>Worker module (Node.js with Bull/BullMQ preferred) implementing the crash-safe write pattern, retry logic, and alerting thresholds. Include at least 8 tests, including one that simulates a crash mid-write and verifies data integrity on retry. Explain the database pattern you chose and why alternatives don't work in a code comment or README section.</p>
+    </div>
+  </div>
+
+
+  <div class="section-break"></div>
+
+
+  <!-- ============================================================ -->
+  <!-- PART B: ANDROID AUTOMATION -->
+  <!-- ============================================================ -->
+  <div class="part-header">
+    <div class="part-label">Part B</div>
+    <h2>Android Device Automation & Scripting</h2>
+    <p class="part-desc">These test whether you can build automation that survives contact with real hardware at scale.</p>
+  </div>
+
+
+  <!-- CH 4 -->
+  <div class="ch">
+    <div class="ch-num">04</div>
+    <h3>ADB Automation Script: Post, Like, Scroll</h3>
+    <div class="ch-tags">
+      <span class="tag tag-expert">Expert</span>
+      <span class="tag tag-time">~75 min</span>
+      <span class="tag tag-code">Code</span>
+      <span class="tag tag-write">Explanation Required</span>
+    </div>
+
+    <p class="desc">Write an ADB-based automation script that opens a social media app on an Android device, scrolls the feed, likes a specific number of posts, and then navigates to a specific account to post pre-loaded content. This needs to work reliably across different Android versions and screen resolutions without using accessibility IDs that change between app updates.</p>
+
+    <div class="card">
+      <h4>The real challenge</h4>
+      <p>The obvious approach (hardcoded coordinates and sleep timers) will break immediately in a real environment because:</p>
+      <ul>
+        <li>Screen resolutions differ across devices (720p, 1080p, 1440p). Hardcoded tap coordinates hit different UI elements on different screens.</li>
+        <li>Sleep timers are unreliable. A 3-second wait for app load works on a fast device but fails on a slow one. A 1-second wait after a tap works until the network is slow.</li>
+        <li>App UI layouts change between versions. A button that was at the bottom on v310 moved to a floating action button on v315.</li>
+        <li>The device might already have the app open from a previous session, or the app might show a popup (rate us, update available, login session expired).</li>
+        <li>ADB input events don't have built-in error detection. A tap that misses its target produces no error, the script just continues against wrong state.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h4>What we want to see</h4>
+      <ul>
+        <li>A state machine or equivalent approach that knows what screen the app is currently on before taking action</li>
+        <li>Screen state detection using a method that survives app updates (screenshot analysis, UI hierarchy parsing, or similar)</li>
+        <li>Resolution-independent coordinate handling</li>
+        <li>Adaptive wait logic that checks for conditions instead of sleeping fixed durations</li>
+        <li>Popup/interruption handling (dismiss unexpected dialogs before continuing)</li>
+        <li>A scroll-and-like sequence that: scrolls the feed at variable human-like speeds, detects posts in the viewport, taps the like button on N posts (configurable), and verifies each like actually registered</li>
+        <li>A post sequence that: navigates to the upload flow, selects a pre-loaded video from the device gallery, adds a caption from a provided text, and confirms the post was submitted</li>
+        <li>Error recovery: if any step fails, the script should attempt recovery (close and reopen app, navigate back to known state) before giving up</li>
+        <li>Comprehensive logging of every action taken with timestamp, device ID, and success/failure status</li>
+      </ul>
+    </div>
+
+    <div class="deliver">
+      <div class="dl">Deliverable</div>
+      <p>A Python or Node.js script using ADB commands. Must include: a state detection mechanism, resolution-independent UI interaction, adaptive waits, popup handling, the scroll/like sequence, the post sequence, error recovery, and structured logging. Include a config file for tunable parameters (scroll speed ranges, like count, wait timeouts). Include at least 10 tests or test scenarios documented in comments showing how you'd validate each state transition.</p>
+    </div>
+
+    <div class="loom-callout">
+      <div class="ll">Written explanation required</div>
+      <p>In your submission, explain: how your state detection works and why you chose that approach over alternatives (e.g. why screenshot analysis vs UI hierarchy vs pixel matching), how you handle resolution differences across 720p/1080p/1440p, what happens when the app shows an unexpected popup mid-sequence, and how you'd debug a scenario where the like tap is consistently missing the button on one specific device model.</p>
+    </div>
+  </div>
+
+
+  <!-- CH 5 -->
+  <div class="ch">
+    <div class="ch-num">05</div>
+    <h3>Device Compliance Validator with Teeth</h3>
+    <div class="ch-tags">
+      <span class="tag tag-hard">Hard</span>
+      <span class="tag tag-time">~40 min</span>
+      <span class="tag tag-code">Code</span>
+    </div>
+
+    <p class="desc">Before a device enters production rotation, it must pass compliance. Write the validator, but also write the ADB commands that actually pull each value from a real device. No mock data. Real commands.</p>
+
+    <div class="card">
+      <h4>Checks (with the ADB commands to implement them)</h4>
+      <ol>
+        <li><strong>Language/Region:</strong> Pull from <code>getprop</code>. Which exact properties? There are multiple and they don't always agree.</li>
+        <li><strong>Timezone:</strong> Pull from <code>getprop persist.sys.timezone</code> but also verify auto-timezone is off via Settings provider. What's the exact Settings key?</li>
+        <li><strong>GPS:</strong> Not just "location off." You need to check the Settings.Secure location_mode AND verify no apps have background location permissions that could leak.</li>
+        <li><strong>WiFi:</strong> Check both the wifi enabled state AND that no saved networks exist (a saved network could auto-connect).</li>
+        <li><strong>IP validation:</strong> Run a check from the device itself (not from your controlling machine) to confirm the device's egress IP is US-based and non-datacenter. Which endpoint do you hit? How do you parse the response via ADB?</li>
+        <li><strong>SIM/MCC:</strong> Parse from <code>dumpsys telephony.registry</code> or equivalent. Handle: no SIM inserted (slot empty), SIM inserted but no signal, SIM absent but stale MCC cached in radio. The stale MCC case is the trap: <code>getprop gsm.sim.operator.numeric</code> may return a foreign MCC like "45201" even with no SIM because the radio caches the last-seen value. Your validator must check SIM presence first via <code>getprop gsm.sim.state</code> and ignore MCC if state is ABSENT.</li>
+        <li><strong>Device name:</strong> Pull from <code>getprop net.hostname</code> and <code>Settings.Global device_name</code>. Check for automation-revealing patterns including sequential numbering.</li>
+        <li><strong>Screen lock:</strong> Query from <code>locksettings</code> or Settings provider. Which exact command?</li>
+        <li><strong>USB debugging:</strong> Verify via Settings.Global.</li>
+        <li><strong>App state:</strong> Check package installed, get version via <code>dumpsys package</code>, check for leftover account data in app's shared preferences or databases directory.</li>
+      </ol>
+    </div>
+
+    <div class="deliver">
+      <div class="dl">Deliverable</div>
+      <p>Two files: (1) The ADB command runner that executes each check on a real device via <code>adb shell</code> and returns structured results. (2) The validator logic that evaluates the raw output and returns <code>{ pass, failures[], warnings[] }</code>. Include at least 12 tests, including tests for: the stale MCC trap, a device where <code>getprop</code> returns different locale values for different properties, a device with location mode off but an app holding background location permission, and a device with no saved WiFi networks vs one with a hidden saved network.</p>
+    </div>
+  </div>
+
+
+  <!-- CH 6 -->
+  <div class="ch">
+    <div class="ch-num">06</div>
+    <h3>Fleet Orchestrator: Safe Rollout at Scale</h3>
+    <div class="ch-tags">
+      <span class="tag tag-hard">Hard</span>
+      <span class="tag tag-time">~45 min</span>
+      <span class="tag tag-code">Code</span>
+      <span class="tag tag-debug">Architecture</span>
+    </div>
+
+    <p class="desc">You need to push a new configuration script to a large fleet of remote Android devices. A bad push can brick a device in a way that requires physical hands-on recovery, and on-site staff has limited availability. Write the orchestrator.</p>
+
+    <div class="card">
+      <h4>Constraints</h4>
+      <ul>
+        <li>Devices are accessed remotely via ADB over a proxy. Connection stability varies: some devices drop mid-command.</li>
+        <li>The fleet spans Android 8, 9, 10, and 11. Some ADB commands behave differently across versions.</li>
+        <li>Some devices are actively running campaigns. These cannot be interrupted until their current task completes.</li>
+        <li>On-site staff is only available during a specific timezone window. If a device gets bricked outside that window, it's down until the next day.</li>
+        <li>You have a device status API that returns: device_id, android_version, current_task (null if idle), connection_quality (good/flaky/offline), last_heartbeat.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h4>What the orchestrator must do</h4>
+      <ul>
+        <li>Batch devices into waves. First wave: 5 idle devices with good connections, one per Android version. If any device in wave 1 fails, halt everything.</li>
+        <li>Wave 2: 20 devices. Wave 3+: progressively larger, scaling up only if the failure rate stays below 2%.</li>
+        <li>Before touching any device: verify connection is live (ping + ADB shell echo test), verify device is idle, snapshot current configuration state (so you can roll back).</li>
+        <li>During execution: if ADB connection drops mid-script, wait and retry 3 times. If still disconnected, mark device as "rollout_interrupted" and move on. Do not count interrupted devices as failures (they didn't fail, they disconnected).</li>
+        <li>After execution: re-run the compliance validator on the device to confirm the script worked. A device that was "updated" but fails compliance is a failure.</li>
+        <li>Rollback: if a wave's failure rate exceeds threshold, automatically roll back all devices in that wave using the snapshotted configuration.</li>
+        <li>Produce a real-time status dashboard output: devices pending, in-progress, succeeded, failed, interrupted, rolled-back.</li>
+      </ul>
+    </div>
+
+    <div class="deliver">
+      <div class="dl">Deliverable</div>
+      <p>An orchestrator script with: wave planning logic, pre-flight checks, execution with connection drop handling, post-flight compliance verification, automatic rollback, and status reporting. Include at least 8 tests including: a simulated wave where 1 of 5 devices fails (should halt), a simulated connection drop mid-script, and a simulated rollback scenario.</p>
+    </div>
+  </div>
+
+
+  <div class="section-break"></div>
+
+
+  <!-- ============================================================ -->
+  <!-- PART C: SYSTEMS DEBUGGING -->
+  <!-- ============================================================ -->
+  <div class="part-header">
+    <div class="part-label">Part C</div>
+    <h2>Live Debugging</h2>
+    <p class="part-desc">This tests whether you can find the real problem, not just the obvious one.</p>
+  </div>
+
+
+  <!-- CH 7 -->
+  <div class="ch">
+    <div class="ch-num">07</div>
+    <h3>The 1.3 Million View Gap</h3>
+    <div class="ch-tags">
+      <span class="tag tag-expert">Expert</span>
+      <span class="tag tag-time">~30 min</span>
+      <span class="tag tag-write">Written</span>
+      <span class="tag tag-write">Explanation Required</span>
+    </div>
+
+    <p class="desc">A client's dashboard shows 2.1M total views. You manually check their accounts on the actual platforms and count approximately 3.4M. The gap has been growing for weeks. Nobody noticed.</p>
+
+    <div class="card">
+      <h4>Here's what you know</h4>
+      <ul>
+        <li>The client has 38 accounts across TikTok and Instagram</li>
+        <li>The refresh scheduler runs every 6 hours via cron</li>
+        <li>The system uses Redis + BullMQ for task queuing</li>
+        <li>Two scraping providers are used, results are reconciled</li>
+        <li>PostgreSQL stores everything</li>
+        <li>The dashboard is a React app querying a REST API</li>
+        <li>3 of their 38 accounts were reassigned from another client 6 weeks ago</li>
+        <li>2 accounts were flagged as "banned" 3 weeks ago but have since been unbanned on the platform</li>
+        <li>The cron server was migrated to a new instance 4 weeks ago</li>
+        <li>Last week, a developer updated the dashboard API to "optimize" the views query</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h4>Your task</h4>
+      <p>Don't just list possible causes. Rank them by probability given the clues above. For your top 3, write the exact SQL query or API call you would run to confirm or eliminate that cause. Then describe what permanent fix you would implement for each confirmed root cause, including schema changes, monitoring additions, or process changes.</p>
+    </div>
+
+    <div class="deliver">
+      <div class="dl">Deliverable</div>
+      <p>A structured investigation document: ranked root causes (at least 7, with your top 3 explored in detail), the diagnostic queries/commands for each, and your permanent fix proposals. Max 800 words. Concise reasoning beats verbose explanation.</p>
+    </div>
+
+    <div class="loom-callout">
+      <div class="ll">Written explanation required</div>
+      <p>In your investigation document, make your reasoning explicit: which clue pointed you to your #1 suspect, why you ranked the others where you did, and what the first thing you'd actually run is. Show your debugging logic step by step.</p>
+    </div>
+  </div>
+
+
+  <!-- ============================================================ -->
+  <!-- GRADING -->
+  <!-- ============================================================ -->
+  <div class="grading">
+    <h2>How We Evaluate</h2>
+    <div class="gg">
+      <div class="gc">
+        <div class="gl">Depth of Understanding: 30%</div>
+        <p>Do your written explanations show genuine command of the problem? Can you reason about tradeoffs and alternatives? Can you explain what would break if something changed? Do you know the edge cases from experience, not just theory?</p>
+      </div>
+      <div class="gc">
+        <div class="gl">Data Integrity Correctness: 25%</div>
+        <p>Does your schema actually prevent metric regression? Does your reconciliation handle all 5 trap scenarios correctly? Do your monotonic guarantees hold under concurrent writes?</p>
+      </div>
+      <div class="gc">
+        <div class="gl">Automation Quality: 20%</div>
+        <p>Does your ADB script handle real device variance? Is your state detection robust? Would your fleet orchestrator survive a bad wave without bricking devices?</p>
+      </div>
+      <div class="gc">
+        <div class="gl">Test Quality: 15%</div>
+        <p>Do your tests catch the non-obvious cases? Do they test failure paths, not just happy paths? Would they catch a regression if someone changed your code?</p>
+      </div>
+      <div class="gc">
+        <div class="gl">Systems Reasoning: 10%</div>
+        <p>Does your investigation plan show real debugging instinct? Do you follow the clues or just list generic possibilities?</p>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ============================================================ -->
+  <!-- SUBMISSION -->
+  <!-- ============================================================ -->
+  <div class="submit-section" id="submit">
+    <h2>Submit Your Assessment</h2>
+    <p class="submit-intro">Fill in your answers below. When done, click "Copy Submission" and paste the result back into the chat where you received this test link.</p>
+
+    <div class="answer-group">
+      <div class="answer-label">Challenge 01: Reconciliation Engine</div>
+      <div class="answer-sub">GitHub repo URL containing your reconciliation module, tests, and URL normalization utilities.</div>
+      <textarea id="a01_repo" rows="2" placeholder="https://github.com/yourname/assessment"></textarea>
+      <div class="answer-sub" style="margin-top: 12px;">Explain your reasoning: how you handle the share URL problem, your caption matching approach, what happens to the disappeared post, and how you resolve the view count conflict. Be specific.</div>
+      <textarea id="a01_explain" rows="12" placeholder="Share URL resolution:&#10;I handle vm.tiktok.com URLs by...&#10;&#10;Caption matching:&#10;My threshold is X because...&#10;&#10;Disappeared post (7320111222):&#10;...&#10;&#10;View count conflict (46000 vs 45200 vs 44800):&#10;..."></textarea>
+    </div>
+
+    <div class="answer-group">
+      <div class="answer-label">Challenge 02: Schema Design</div>
+      <div class="answer-sub">Paste your full SQL (CREATE TABLE statements, queries, and explanation). Also include in your repo.</div>
+      <textarea id="a02" rows="20" placeholder="-- Paste your .sql file contents here..."></textarea>
+    </div>
+
+    <div class="answer-group">
+      <div class="answer-label">Challenge 03: Queue Worker</div>
+      <div class="answer-sub">Describe the database pattern you used for crash-safe writes and why alternatives don't work. Full code in repo.</div>
+      <textarea id="a03" rows="10" placeholder="Describe your crash-safe write pattern..."></textarea>
+    </div>
+
+    <div class="answer-group">
+      <div class="answer-label">Challenge 04: ADB Automation</div>
+      <div class="answer-sub">Explain your state detection approach, why you chose it over alternatives, how you handle resolution differences, and how you'd debug a tap that keeps missing on one device model.</div>
+      <textarea id="a04_explain" rows="12" placeholder="State detection approach:&#10;I use X because...&#10;&#10;Why not [alternative]:&#10;...&#10;&#10;Resolution handling:&#10;...&#10;&#10;Debugging a missed tap on specific model:&#10;..."></textarea>
+    </div>
+
+    <div class="answer-group">
+      <div class="answer-label">Challenge 05: Device Compliance Validator</div>
+      <div class="answer-sub">List the exact ADB commands for the 3 trickiest checks (SIM/MCC, GPS/permissions, WiFi saved networks). Full code in repo.</div>
+      <textarea id="a05" rows="12" placeholder="SIM/MCC check:&#10;adb shell getprop gsm.sim.state&#10;..."></textarea>
+    </div>
+
+    <div class="answer-group">
+      <div class="answer-label">Challenge 06: Fleet Orchestrator</div>
+      <div class="answer-sub">Describe your wave strategy and rollback approach. Full code in repo.</div>
+      <textarea id="a06" rows="8" placeholder="Wave 1: ...&#10;Rollback: ..."></textarea>
+    </div>
+
+    <div class="answer-group">
+      <div class="answer-label">Challenge 07: The 1.3M View Gap Investigation</div>
+      <div class="answer-sub">Paste your full investigation (max 800 words). This is graded directly.</div>
+      <textarea id="a07" rows="25" placeholder="Ranked root causes:&#10;&#10;#1 (highest probability): ...&#10;Diagnostic query: ...&#10;Permanent fix: ..."></textarea>
+      <div class="answer-sub" style="margin-top: 12px;">Which clue was your #1 signal and why? What's the first diagnostic you'd run?</div>
+      <textarea id="a07_reasoning" rows="8" placeholder="My #1 suspect is X because the clue about Y...&#10;&#10;First thing I'd run:&#10;..."></textarea>
+    </div>
+
+    <div class="answer-group">
+      <div class="answer-label">Time Spent</div>
+      <textarea id="a_time" rows="4" placeholder="Total: X hours&#10;Part A (Data): X hours&#10;Part B (Automation): X hours&#10;Part C (Debugging): X hours"></textarea>
+    </div>
+
+    <div class="answer-group">
+      <div class="answer-label">Notes (optional)</div>
+      <textarea id="a_notes" rows="3" placeholder="Assumptions, things you'd do differently, relevant experience..."></textarea>
+    </div>
+
+    <div class="copy-section">
+      <button class="copy-btn-big" id="copyBtn">Copy Submission</button>
+      <span class="copy-status" id="copyStatus"></span>
+    </div>
+
+    <div class="submit-instructions">
+      <div class="step">
+        <span class="step-num">1</span>
+        <span class="step-text">Fill in all fields above</span>
+      </div>
+      <div class="step">
+        <span class="step-num">2</span>
+        <span class="step-text">Click <strong>"Copy Submission"</strong></span>
+      </div>
+      <div class="step">
+        <span class="step-num">3</span>
+        <span class="step-text">Paste the result back into the chat where you received this test</span>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+(function() {
+  var STORAGE_KEY = 'eng_assessment_v1';
+  var fields = [
+    'a01_repo','a01_explain','a02','a03','a04_explain','a05','a06','a07','a07_reasoning','a_time','a_notes'
+  ];
+
+  function save() {
+    var data = {};
+    fields.forEach(function(id) {
+      var el = document.getElementById(id);
+      if (el) data[id] = el.value;
+    });
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch(e) {}
+  }
+
+  function load() {
+    try {
+      var data = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+      Object.keys(data).forEach(function(id) {
+        var el = document.getElementById(id);
+        if (el) el.value = data[id];
+      });
+    } catch(e) {}
+  }
+
+  fields.forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) {
+      el.addEventListener('input', save);
+      el.addEventListener('change', save);
+    }
+  });
+
+  load();
+
+  function g(id) { var el = document.getElementById(id); return el ? el.value.trim() : ''; }
+
+  function generateSubmission() {
+    return 'ENGINEERING ASSESSMENT SUBMISSION\n' +
+      '==================================\n\n' +
+      'CHALLENGE 01: RECONCILIATION ENGINE\n' +
+      'Repo: ' + g('a01_repo') + '\n\n' +
+      'Reasoning:\n' + g('a01_explain') + '\n\n' +
+      'CHALLENGE 02: SCHEMA DESIGN\n' +
+      g('a02') + '\n\n' +
+      'CHALLENGE 03: QUEUE WORKER\n' +
+      g('a03') + '\n\n' +
+      'CHALLENGE 04: ADB AUTOMATION\n' +
+      g('a04_explain') + '\n\n' +
+      'CHALLENGE 05: DEVICE COMPLIANCE VALIDATOR\n' +
+      g('a05') + '\n\n' +
+      'CHALLENGE 06: FLEET ORCHESTRATOR\n' +
+      g('a06') + '\n\n' +
+      'CHALLENGE 07: 1.3M VIEW GAP INVESTIGATION\n' +
+      g('a07') + '\n\n' +
+      'CH07 REASONING:\n' +
+      g('a07_reasoning') + '\n\n' +
+      'TIME SPENT\n' +
+      g('a_time') + '\n\n' +
+      'NOTES\n' +
+      g('a_notes');
+  }
+
+  document.getElementById('copyBtn').addEventListener('click', function() {
+    var text = generateSubmission();
+    navigator.clipboard.writeText(text).then(function() {
+      var s = document.getElementById('copyStatus');
+      s.textContent = 'Copied! Now paste into the chat where you received this test.';
+      s.style.color = '#00e878';
+      setTimeout(function() { s.textContent = ''; }, 6000);
+    }).catch(function() {
+      var s = document.getElementById('copyStatus');
+      s.textContent = 'Copy failed. Select all text manually and copy.';
+      s.style.color = '#ff6644';
+    });
+  });
+})();
+</script>
+
+</body>
+</html>

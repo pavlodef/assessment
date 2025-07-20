@@ -3,6 +3,7 @@ from httpx import AsyncClient, ASGITransport
 from unittest.mock import patch
 from src.main import app
 
+
 @pytest.mark.asyncio
 async def test_health():
     transport = ASGITransport(app=app)
@@ -10,6 +11,7 @@ async def test_health():
         resp = await ac.get("/health")
         assert resp.status_code == 200
         assert resp.json() == {"status": "ok"}
+
 
 @pytest.mark.asyncio
 async def test_health_deep_success():
@@ -27,6 +29,7 @@ async def test_health_deep_success():
         assert isinstance(data["redis"], str)
         assert isinstance(data["worker"], str)
 
+
 @pytest.mark.asyncio
 async def test_health_deep_db_failure():
     transport = ASGITransport(app=app)
@@ -36,6 +39,7 @@ async def test_health_deep_db_failure():
             assert resp.status_code == 503
             data = resp.json()
             assert "error" in data["postgresql"]
+
 
 @pytest.mark.asyncio
 async def test_health_deep_redis_failure():
@@ -47,6 +51,7 @@ async def test_health_deep_redis_failure():
             data = resp.json()
             assert "error" in data["redis"]
             assert data["worker"] == "error: redis_unavailable"
+
 
 @pytest.mark.asyncio
 async def test_metrics_summary_contract():
@@ -62,6 +67,7 @@ async def test_metrics_summary_contract():
                 assert "post_id" in item
                 assert "max_views" in item
                 assert "max_likes" in item
+
 
 @pytest.mark.asyncio
 async def test_metrics_summary_empty():
