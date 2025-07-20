@@ -1,12 +1,21 @@
-from fastapi import FastAPI, status, Body
+from fastapi import FastAPI, HTTPException, status, Body
 from fastapi.responses import JSONResponse
+from redis.asyncio import Redis
+from datetime import datetime, timezone
+import json
+import logging
 import asyncpg
 import redis.asyncio as aioredis
-from src.config import settings
-from src.reconciliation.scrape_models import ScrapeJob
-import json
 
-app = FastAPI()
+from src.config import settings
+from src.database.connection import get_db_pool
+from src.reconciliation.scrape_models import ScrapeJob
+from src.compliance.validator import DeviceComplianceValidator
+
+logger = logging.getLogger(__name__)
+logging.basicConfig(level=logging.INFO)
+
+app = FastAPI(title="Social Media Reconciliation API", version="1.0.0")
 
 
 @app.get("/health", tags=["Monitoring"])
@@ -16,45 +25,81 @@ async def health():
 
 
 @app.get("/health/deep", tags=["Monitoring"])
-async def ready():
-    """Deep readiness probe. Checks DB, Redis, and BullMQ worker presence."""
-    checks = {"api": "ok"}
-    status_code = 200
+async def deep_health_check():
+    """Comprehensive health check including database, Redis, and worker presence."""
+    health_status = {"status": "healthy", "checks": {}}
 
     try:
-        conn = await asyncpg.connect(settings.DATABASE_URL)
-        await conn.close()
-        checks["postgresql"] = "ok"
+        pool = await get_db_pool()
+        async with pool.acquire() as conn:
+            await conn.fetchval("SELECT 1")
+        health_status["checks"]["database"] = "ok"
     except Exception as e:
-        checks["postgresql"] = f"error: {str(e)}"
-        status_code = 503
+        logger.error(f"Database health check failed: {e}")
+        health_status["status"] = "unhealthy"
+        health_status["checks"]["database"] = f"error: {str(e)}"
 
     try:
-        redis = await aioredis.from_url(settings.REDIS_URL)
+        redis = await Redis.from_url(settings.REDIS_URL)
         await redis.ping()
-        checks["redis"] = "ok"
-        try:
-            worker_count = await redis.scard("bull:reconciliation:workers")
-            if worker_count > 0:
-                checks["worker"] = "active"
-            else:
-                checks["worker"] = "no_active_workers"
-                status_code = 503
-        except Exception as e:
-            checks["worker"] = f"error: {str(e)}"
-            status_code = 503
-        await redis.close()
+        await redis.aclose()
+        health_status["checks"]["redis"] = "ok"
     except Exception as e:
-        checks["redis"] = f"error: {str(e)}"
-        checks["worker"] = "error: redis_unavailable"
-        status_code = 503
+        logger.error(f"Redis health check failed: {e}")
+        health_status["status"] = "unhealthy"
+        health_status["checks"]["redis"] = f"error: {str(e)}"
 
-    for key in ["api", "postgresql", "redis", "worker"]:
-        if checks.get(key) not in ("ok", "active"):
-            status_code = 503
-            break
+    try:
+        redis = await Redis.from_url(settings.REDIS_URL)
+        worker_count = await redis.scard("bull:reconciliation:workers")
+        await redis.aclose()
+        health_status["checks"]["workers"] = (
+            f"{worker_count} registered" if worker_count > 0 else "none registered"
+        )
+        if worker_count == 0:
+            health_status["status"] = "degraded"
+    except Exception as e:
+        logger.error(f"Worker presence check failed: {e}")
+        health_status["checks"]["workers"] = f"error: {str(e)}"
 
-    return JSONResponse(content=checks, status_code=status_code)
+    return JSONResponse(content=health_status)
+
+
+@app.get("/api/v1/compliance/validate/{device_id}")
+async def validate_device_compliance(
+    device_id: str, target_package: str = "com.zhiliaoapp.musically"
+):
+    """
+    Validate device compliance before entering production rotation.
+    
+    Returns compliance status with detailed check results.
+    """
+    try:
+        validator = DeviceComplianceValidator(device_id, target_package)
+        result = await validator.validate()
+        
+        return {
+            "device_id": result.device_id,
+            "pass_overall": result.pass_overall,
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "checks": [
+                {
+                    "name": check.name,
+                    "status": check.status.value,
+                    "message": check.message,
+                }
+                for check in result.checks
+            ],
+            "failures": [
+                {"name": f.name, "message": f.message} for f in result.failures
+            ],
+            "warnings": [
+                {"name": w.name, "message": w.message} for w in result.warnings
+            ],
+        }
+    except Exception as e:
+        logger.error(f"Compliance validation failed for {device_id}: {e}")
+        raise HTTPException(status_code=500, detail=f"Validation error: {str(e)}")
 
 
 @app.get("/metrics/summary", tags=["Business Logic"])
