@@ -1,8 +1,10 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, status, Body
 from fastapi.responses import JSONResponse
 import asyncpg
 import redis.asyncio as aioredis
 from src.config import settings
+from src.reconciliation.scrape_models import ScrapeJob
+import json
 
 app = FastAPI()
 
@@ -80,3 +82,15 @@ async def metrics_summary():
         return {"summary": summary}
     except Exception as e:
         return JSONResponse(content={"error": str(e)}, status_code=500)
+
+
+@app.post("/api/v1/scrape", status_code=status.HTTP_202_ACCEPTED, tags=["Ingestion"])
+async def enqueue_scrape_job(job: ScrapeJob = Body(...)):
+    """Accepts a scrape job and enqueues it for async processing."""
+    redis = await aioredis.from_url(settings.REDIS_URL)
+    try:
+        job_data = job.model_dump()
+        await redis.rpush("reconciliation-queue", json.dumps(job_data, default=str))
+        return JSONResponse(content={"detail": "Job enqueued"}, status_code=status.HTTP_202_ACCEPTED)
+    finally:
+        await redis.close()
