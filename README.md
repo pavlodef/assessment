@@ -16,16 +16,19 @@ The [system architecture diagram](docs/db_schema.png) shows data flow from Andro
 - UI hierarchy parsing for resolution independence (720p/1080p/1440p)
 - Adaptive waits replacing fixed sleeps
 - Metric conversion (K/M/B suffixes to integers)
+- Device compliance validator with real ADB commands (10 checks)
+- Handles stale MCC cache trap for SIM detection
 
 PostgreSQL is configured as an append-only immutable ledger. UPDATE and DELETE are structurally impossible, enforced by triggers and role permissions. This is not dogma-it's a direct response to real-world incidents where metric regression or accidental deletes went undetected for weeks. The schema is designed to make bad data structurally impossible, not just unlikely.
 
 The [worker sequence diagram](docs/worker_flow.png) makes the transaction boundary explicit. The worker fetches a job, opens a transaction, inserts a new scrape_run, bulk-inserts metric_snapshots, and only then commits. If the process crashes mid-write, Postgres rolls back the entire batch. No partial data, no silent corruption. This is why we avoid UPSERTs and multi-step upserts: they introduce race conditions and make it impossible to reason about data provenance after a crash.
 
-Testing covers both backend reconciliation and automation layers. Part A includes 23 tests for reconciliation edge cases (provider outages, partial data, crash recovery). Part B includes 60 tests for TikTok automation (state detection, resolution independence, metric conversion, adaptive waits). All tests are async-compatible.
+Testing covers both backend reconciliation and automation layers. Part A includes 23 tests for reconciliation edge cases (provider outages, partial data, crash recovery). Part B includes 83 tests for automation: 60 for TikTok scraper (state detection, resolution independence, metric conversion) and 23 for device compliance (stale MCC trap, locale disagreement, hidden WiFi networks). All tests are async-compatible.
 
 **Key Test Coverage:**
 - Reconciliation: Share URL matching, caption truncation, monotonic metrics
-- Automation: UI hierarchy parsing, popup handling, TikTok-specific resource IDs
+- TikTok Automation: UI hierarchy parsing, popup handling, TikTok-specific resource IDs
+- Device Compliance: Stale MCC cache trap, location permissions leak, automation patterns
 - Worker: Atomic transaction rollback, crash recovery
 
 For technical reasoning on reconciliation logic, schema design, worker patterns, and automation approach, see [SUBMISSION.md](./SUBMISSION.md). Implementation details in `docs/CHALLENGE_*.md`.

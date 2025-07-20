@@ -27,3 +27,15 @@ Resolution independence is structural. Coordinates are calculated dynamically fr
 Metric conversion (10.5K → 10500) is required for Part A API compatibility. TikTok displays abbreviated counts; the scraper parses content-desc attributes and converts K/M/B suffixes to integers before sending to the reconciliation pipeline.
 
 The implementation includes 60 tests covering state transitions, resolution independence, metric conversion, and TikTok-specific features. For detailed explanations, see `docs/CHALLENGE_04_EXPLANATION.md`.
+
+## Device Compliance Validation - Technical Reasoning
+
+The device compliance validator solves the stale MCC cache trap through defensive state checking. The challenge states explicitly: `getprop gsm.sim.operator.numeric` caches the last-seen MCC even when no SIM is present. A naive implementation checking only MCC would incorrectly fail devices with no SIM that previously had a foreign SIM inserted.
+
+The correct approach checks SIM state first via `getprop gsm.sim.state`. If state is ABSENT or NOT_READY, the validator ignores any cached MCC value and returns PASS (no SIM). If state is READY, only then does it validate the MCC starts with 310/311/312 for US carriers. This prevents false failures from stale radio cache.
+
+The validator is split into two files as required: `adb_runner.py` executes real ADB shell commands and returns structured data, while `validator.py` evaluates the raw output against compliance rules. This separation allows the ADB layer to be mocked in tests while keeping validation logic testable with fake data.
+
+Real ADB commands include `curl -s https://ipinfo.io/json` executed from the device itself (not the host machine) to verify egress IP is US-based and non-datacenter. The `cmd wifi list-networks` command detects saved networks including hidden SSIDs that wouldn't appear in UI. Location compliance requires checking both `Settings.Secure.location_mode` AND iterating all packages to find apps with `ACCESS_BACKGROUND_LOCATION` permission, catching the trap where location is "off" but an app retains cached permission.
+
+The implementation includes 23 tests covering the stale MCC trap, locale property disagreement, hidden WiFi networks, and datacenter IP detection. For detailed ADB command documentation, see `docs/CHALLENGE_05_EXPLANATION.md`.
