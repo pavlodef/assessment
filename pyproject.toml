@@ -8,6 +8,7 @@ dependencies = [
     "asyncpg>=0.31.0",
     "bullmq>=2.19.6",
     "fastapi>=0.135.1",
+    "httpx>=0.28.1",
     "pydantic>=2.12.5",
     "pydantic-settings>=2.13.1",
     "pytest>=9.0.2",
