@@ -1,16 +1,34 @@
-# Social Media Reconciliation Engine
+# Social Media Metrics Pipeline: Reconciliation & Automation
 
-This project is built for high-throughput, crash-resilient ingestion and reconciliation of social media metrics. The architecture is unapologetically pragmatic: every design choice is made to minimize the risk of metric regression, partial writes, or silent data loss in a production environment.
+This project implements a production-grade data pipeline for social media metrics, combining backend reconciliation (Part A) with Android device automation (Part B). The architecture is built for correctness under failure: every design choice minimizes metric regression, partial writes, and silent data loss.
 
-The [system architecture diagram](docs/db_schema.png) lays out the data flow: Android devices feed raw data through an ADB/Python automation layer, which hands off to a FastAPI service. The API is the only entry point to the database, enforcing a strict boundary between ingestion and persistence. Redis (via BullMQ) acts as a distributed queue, decoupling ingestion spikes from downstream processing. Workers consume jobs from Redis, perform reconciliation, and write results to Postgres in a single atomic transaction. This separation is not just for scale-it's a deliberate move to isolate failure domains and make backpressure visible.
+## Architecture Overview
+
+The [system architecture diagram](docs/db_schema.png) shows data flow from Android devices through an ADB automation layer to FastAPI ingestion. The API is the sole database entry point, enforcing strict separation between ingestion and persistence. Redis (via BullMQ) decouples ingestion spikes from downstream processing. Workers consume jobs, perform reconciliation, and write to Postgres in atomic transactions.
+
+**Part A: Backend Pipeline**
+- Reconciliation engine with multi-factor matching (platform ID, URL normalization, caption similarity)
+- Append-only PostgreSQL schema enforcing monotonic metrics
+- Crash-safe worker using atomic transactions
+
+**Part B: Android Automation**
+- TikTok scraper with state machine (FEED/PAUSED/POPUP/POSTING)
+- UI hierarchy parsing for resolution independence (720p/1080p/1440p)
+- Adaptive waits replacing fixed sleeps
+- Metric conversion (K/M/B suffixes to integers)
 
 PostgreSQL is configured as an append-only immutable ledger. UPDATE and DELETE are structurally impossible, enforced by triggers and role permissions. This is not dogma-it's a direct response to real-world incidents where metric regression or accidental deletes went undetected for weeks. The schema is designed to make bad data structurally impossible, not just unlikely.
 
 The [worker sequence diagram](docs/worker_flow.png) makes the transaction boundary explicit. The worker fetches a job, opens a transaction, inserts a new scrape_run, bulk-inserts metric_snapshots, and only then commits. If the process crashes mid-write, Postgres rolls back the entire batch. No partial data, no silent corruption. This is why we avoid UPSERTs and multi-step upserts: they introduce race conditions and make it impossible to reason about data provenance after a crash.
 
-Testing is not an afterthought. The [coverage report](docs/coverage_report.txt) shows 74%+ coverage across 23 tests, including edge cases like provider outages, partial data, and crash recovery. All tests are async-compatible and run against a real or containerized Postgres/Redis stack. We don't just test the happy path-failure modes are first-class citizens in this codebase.
+Testing covers both backend reconciliation and automation layers. Part A includes 23 tests for reconciliation edge cases (provider outages, partial data, crash recovery). Part B includes 60 tests for TikTok automation (state detection, resolution independence, metric conversion, adaptive waits). All tests are async-compatible.
 
-For a deep-dive into the reconciliation logic, schema trade-offs, and worker resilience patterns, see [SUBMISSION.md](./SUBMISSION.md). Visuals and contract-level requirements are in the `docs/` folder.
+**Key Test Coverage:**
+- Reconciliation: Share URL matching, caption truncation, monotonic metrics
+- Automation: UI hierarchy parsing, popup handling, TikTok-specific resource IDs
+- Worker: Atomic transaction rollback, crash recovery
+
+For technical reasoning on reconciliation logic, schema design, worker patterns, and automation approach, see [SUBMISSION.md](./SUBMISSION.md). Implementation details in `docs/CHALLENGE_*.md`.
 
 # Test Coverage Report
 
